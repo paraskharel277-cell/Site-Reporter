@@ -35,12 +35,14 @@ function ReportsPage({ reports, deleteReport }) {
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search reports"
+        aria-label="Search reports"
       />
 
       <select
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
-        className="w-full border p-2"
+        className="w-full border bg-white p-2"
+        aria-label="Filter by category"
       >
         <option>All</option>
         <option>Fault</option>
@@ -54,13 +56,19 @@ function ReportsPage({ reports, deleteReport }) {
         Showing {filteredReports.length} of {reports.length} reports
       </p>
 
-      {filteredReports.length === 0 && <p>No reports match your search.</p>}
+      {filteredReports.length === 0 && <p>Report doesnt match your search.</p>}
 
       {filteredReports.map((report) => (
         <div key={report.id} className="border bg-white p-3">
           <p className="font-bold">{report.title}</p>
-          {report.photo && <img src={report.photo} alt="Report" className="w-full" />}
-          <p className="text-green-700">{report.category}</p>
+          {report.photo && (
+            <img
+              src={report.photo}
+              alt={"Photo for " + report.title}
+              className="w-full"
+            />
+          )}
+          <p className="text-green-800">{report.category}</p>
           <p>{report.description}</p>
           <p className="text-sm">{report.date}</p>
 
@@ -69,7 +77,7 @@ function ReportsPage({ reports, deleteReport }) {
               href={report.location}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-green-700 underline"
+              className="text-green-800 underline"
             >
               View on map
             </a>
@@ -79,6 +87,8 @@ function ReportsPage({ reports, deleteReport }) {
             <Button
               type="button"
               variant="outline"
+              className="h-11 flex-1"
+              aria-label={"Edit " + report.title}
               onClick={() => navigate("/edit/" + report.id)}
             >
               Edit
@@ -86,6 +96,8 @@ function ReportsPage({ reports, deleteReport }) {
             <Button
               type="button"
               variant="destructive"
+              className="h-11 flex-1"
+              aria-label={"Delete " + report.title}
               onClick={() => deleteReport(report.id)}
             >
               Delete
