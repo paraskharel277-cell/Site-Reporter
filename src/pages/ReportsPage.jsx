@@ -18,6 +18,12 @@ function ReportsPage({ reports, deleteReport }) {
     return matchesSearch && matchesCategory;
   });
 
+  function handleDelete(id) {
+  if (window.confirm("Delete this report?")) {
+    deleteReport(id);
+  }
+}
+
   if (reports.length === 0) {
     return (
       <div>
@@ -98,7 +104,7 @@ function ReportsPage({ reports, deleteReport }) {
               variant="destructive"
               className="h-11 flex-1"
               aria-label={"Delete " + report.title}
-              onClick={() => deleteReport(report.id)}
+              onClick={() => handleDelete(report.id)}
             >
               Delete
             </Button>
