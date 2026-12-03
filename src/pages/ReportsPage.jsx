@@ -19,10 +19,44 @@ function ReportsPage({ reports, deleteReport }) {
   });
 
   function handleDelete(id) {
-  if (window.confirm("Delete this report?")) {
-    deleteReport(id);
+    if (window.confirm("Delete this report?")) {
+      deleteReport(id);
+    }
   }
-}
+
+  function hasPin(report) {
+    return typeof report.lat === "number" && typeof report.lng === "number";
+  }
+
+  function getMapLink(report) {
+    return (
+      "https://www.openstreetmap.org/?mlat=" +
+      report.lat +
+      "&mlon=" +
+      report.lng +
+      "#map=18/" +
+      report.lat +
+      "/" +
+      report.lng
+    );
+  }
+
+  function getEmbedLink(report) {
+    return (
+      "https://www.openstreetmap.org/export/embed.html?bbox=" +
+      (report.lng - 0.005) +
+      "," +
+      (report.lat - 0.003) +
+      "," +
+      (report.lng + 0.005) +
+      "," +
+      (report.lat + 0.003) +
+      "&layer=mapnik&marker=" +
+      report.lat +
+      "," +
+      report.lng
+    );
+  }
 
   if (reports.length === 0) {
     return (
@@ -78,7 +112,25 @@ function ReportsPage({ reports, deleteReport }) {
           <p>{report.description}</p>
           <p className="text-sm">{report.date}</p>
 
-          {report.location && (
+          {hasPin(report) && (
+            <div className="mt-2 space-y-1">
+              <iframe
+                title={"Map for " + report.title}
+                src={getEmbedLink(report)}
+                className="h-48 w-full border"
+              />
+              <a
+                href={getMapLink(report)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-green-800 underline"
+              >
+                View on map
+              </a>
+            </div>
+          )}
+
+          {!hasPin(report) && report.location && (
             <a
               href={report.location}
               target="_blank"

@@ -19,7 +19,8 @@ function NewReportPage({ addReport }) {
   const [description, setDescription] = useState("");
   const [titleError, setTitleError] = useState("");
   const [status, setStatus] = useState("");
-  const [link, setLink] = useState("");
+  const [lat, setLat] = useState(null);
+  const [lng, setLng] = useState(null);
   const [photo, setPhoto] = useState("");
   const [showCamera, setShowCamera] = useState(false);
   const [cameraError, setCameraError] = useState("");
@@ -37,20 +38,28 @@ function NewReportPage({ addReport }) {
       setStatus("Geolocation is not supported by your browser");
     } else {
       setStatus("Locating...");
-      navigator.geolocation.getCurrentPosition(success, error);
+      navigator.geolocation.getCurrentPosition(success, error, {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0,
+      });
     }
   };
 
   const success = (position) => {
-    const latitude = position.coords.latitude;
-    const longitude = position.coords.longitude;
-
-    setStatus("");
-    setLink(`https://www.openstreetmap.org/#map=18/${latitude}/${longitude}`);
+    setLat(position.coords.latitude);
+    setLng(position.coords.longitude);
+    setStatus("Location added.");
   };
 
-  const error = () => {
-    setStatus("Unable to retrieve your location");
+  const error = (err) => {
+    if (err.code === 1) {
+      setStatus("Location permission denied. Please allow location for this site.");
+    } else if (err.code === 2) {
+      setStatus("Location unavailable. Try again near a window or outdoors.");
+    } else {
+      setStatus("Location request timed out. Please try again.");
+    }
   };
 
   function openCamera() {
@@ -76,7 +85,8 @@ function NewReportPage({ addReport }) {
       title: title,
       category: category,
       description: description,
-      location: link,
+      lat: lat,
+      lng: lng,
       photo: photo,
       date: new Date().toLocaleDateString("en-GB"),
     });
@@ -102,7 +112,7 @@ function NewReportPage({ addReport }) {
           id="category"
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="w-full border p-2"
+          className="w-full border bg-white p-2"
         >
           <option>Fault</option>
           <option>Wildlife</option>
@@ -125,29 +135,20 @@ function NewReportPage({ addReport }) {
         <Button type="button" variant="outline" onClick={geoFindMe}>
           Use my location
         </Button>
-
         <p className="text-sm">{status}</p>
-
-        {link && (
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-green-700 underline"
-          >
-            Location added. View on map
-          </a>
+        {lat !== null && lng !== null && (
+          <p className="text-sm text-green-800">
+            Saved: {lat.toFixed(5)}, {lng.toFixed(5)}
+          </p>
         )}
       </div>
 
       <div className="space-y-2">
-        {!showCamera && (
-          <Button type="button" variant="outline" onClick={openCamera}>
-            {photo ? "Retake photo" : "Open camera"}
-          </Button>
-        )}
+        <Button type="button" variant="outline" onClick={openCamera}>
+          Open camera
+        </Button>
 
-        {cameraError && <p className="text-red-600">{cameraError}</p>}
+        {cameraError && <p className="text-sm text-red-600">{cameraError}</p>}
 
         {showCamera && (
           <div className="space-y-2">
@@ -155,25 +156,29 @@ function NewReportPage({ addReport }) {
               audio={false}
               ref={webcamRef}
               screenshotFormat="image/jpeg"
-              screenshotQuality={0.6}
               videoConstraints={videoConstraints}
               onUserMediaError={handleCameraError}
               className="w-full"
             />
             <Button type="button" onClick={capture}>
-              Capture photo
+              Take photo
             </Button>
           </div>
         )}
 
-        {photo && !showCamera && (
-          <img src={photo} alt="Report" className="w-full" />
-        )}
+        {photo && <img src={photo} alt="Captured" className="w-full" />}
       </div>
 
       <div className="flex gap-2">
-        <Button type="submit">Save report</Button>
-        <Button type="button" variant="outline" onClick={() => navigate("/")}>
+        <Button type="submit" className="flex-1">
+          Save report
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className="flex-1"
+          onClick={() => navigate("/")}
+        >
           Cancel
         </Button>
       </div>
